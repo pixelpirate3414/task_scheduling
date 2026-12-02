@@ -4,7 +4,8 @@ import java.util.List;
 
 public record SummarizeRequest(
         String user,
-        Tasks tasks
+        Tasks tasks,
+        String messageKey
 ) {
     public record Tasks(
             List<Task> finished,

@@ -1,10 +1,15 @@
 spring:
   application:
     name: summarization
+#  cloud:
+#    consul:
+#      host: ${CONSUL_HOST:localhost}
+#      port: ${CONSUL_PORT:8500}
   cloud:
     consul:
-      host: ${CONSUL_HOST:localhost}
-      port: ${CONSUL_PORT:8500}
+      enabled: false
+      config:
+        enabled: false
   ai:
     model:
       chat: google-genai
@@ -23,6 +28,18 @@ spring:
     producer:
       properties:
         spring.json.add.type.headers: false
+  datasource:
+    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/summarization_service_db}
+    username: ${POSTGRES_USER:task_scheduler}
+    password: ${POSTGRES_PASSWORD:task_scheduler}
+    driver-class-name: org.postgresql.Driver
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  config:
+    import: optional:file:.env[.properties]
 
 app:
   kafka:
