@@ -1,13 +1,10 @@
 package com.taskscheduler.summarization.client;
 
-import com.taskscheduler.summarization.configuration.RpcKafkaTopics;
 import com.taskscheduler.summarization.dto.request.SummarizeRequest;
-import com.taskscheduler.summarization.dto.response.SummarizeResponse;
 import com.taskscheduler.summarization.entity.EventType;
 import com.taskscheduler.summarization.service.InboxService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.annotation.KafkaListener;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.messaging.handler.annotation.Header;
@@ -21,7 +18,6 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class KafkaSummarizationClient {
 
-    private final KafkaTemplate<String, Object> kafkaTemplate;
     private final InboxService inboxService;
     private final JsonMapper jsonMapper;
 
@@ -43,12 +39,5 @@ public class KafkaSummarizationClient {
         );
 
         acknowledgment.acknowledge();
-    }
-
-    public void response(SummarizeResponse response) {
-        kafkaTemplate.send(
-                RpcKafkaTopics.RPC_SUMMARIZATION_RESPONSE.getTopic(),
-                response
-        );
     }
 }

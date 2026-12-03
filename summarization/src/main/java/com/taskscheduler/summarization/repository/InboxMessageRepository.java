@@ -38,26 +38,6 @@ public interface InboxMessageRepository extends JpaRepository<InboxMessage, UUID
             @Param("messageKey") String messageKey,
             @Param("payload") String payload);
 
-    @Query(value = """
-    SELECT
-        current_database(),
-        current_schema(),
-        current_setting('search_path'),
-        current_setting('transaction_isolation')
-    """, nativeQuery = true)
-    List<Object[]> databaseInfo();
-
-    @Query(value = """
-    SELECT COUNT(*)
-    FROM inbox_messages
-    WHERE event_type = :eventType
-      AND message_key = :messageKey
-    """, nativeQuery = true)
-    long countByEventTypeAndMessageKey(
-            @Param("eventType") String eventType,
-            @Param("messageKey") String messageKey
-    );
-
     Optional<InboxMessage> findByEventTypeAndMessageKey(EventType eventType, String messageKey);
 
     @Query(value = """
