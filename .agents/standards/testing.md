@@ -1,6 +1,6 @@
 # Testing Guidelines
 
-- This document defines the project-wide guidelines for writing and running tests. These guidelines apply to all services. Service-specific `TESTS.md` files may extend these guidelines with additional requirements.
+- This document defines the project-wide guidelines for writing and running tests. These guidelines apply to all services.
 
 ## General Rules
 
@@ -97,14 +97,14 @@ Use Testcontainers for:
 
 Choose the smallest test scope that verifies the behavior.
 
-| Scenario | Test Type |
-|----------|-----------|
-| Business logic | Unit test |
-| Validation | Unit test |
-| Mapper | Unit test |
-| Repository queries | Integration test + Testcontainers |
-| REST controller mapping | @WebMvcTest |
-| Kafka integration | Integration test + Kafka Testcontainer |
+| Scenario                | Test Type                              |
+|-------------------------|----------------------------------------|
+| Business logic          | Unit test                              |
+| Validation              | Unit test                              |
+| Mapper                  | Unit test                              |
+| Repository queries      | Integration test + Testcontainers      |
+| REST controller mapping | @WebMvcTest                            |
+| Kafka integration       | Integration test + Kafka Testcontainer |
 
 ## Test Quality
 

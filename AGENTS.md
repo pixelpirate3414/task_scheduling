@@ -11,95 +11,105 @@ It allows users to:
 
 The system is organized as a set of independent services maintained in a monorepository.
 
-# Service Map
+## Service Map
 
-| Service | Responsibility | Technology |
-|---|---|---|
-| `api/` | Application API, user-facing operations, task management and scheduler data | Java / Spring Boot |
-| `summarization/` | Summarization of information using an external LLM API | See service implementation |
-| `scheduler/` | Scheduling and triggering user notifications | See service implementation |
-| `email/` | Email notification delivery API | See service implementation |
+| Service          | Responsibility                                                              | Technology         |
+|------------------|-----------------------------------------------------------------------------|--------------------|
+| `api/`           | Application API, user-facing operations, task management and scheduler data | Java / Spring Boot |
+| `summarization/` | Summarization of information using an external LLM API                      | Java / Spring Boot |
+| `scheduler/`     | Scheduling and triggering user notifications                                | Java / Spring Boot |
+| `email/`         | Email notification delivery API                                             | Java / Spring Boot |
 
 Each service owns its implementation details and should remain isolated from the internal implementation of other services.
 
-# Coding standards
-
-Read `CODING.md` before implementing or modifying Java code.
-
-The project-wide coding standards apply to all services.
-Service-specific `CODING.md` files may extend these standards
-with additional requirements.
-
-# Architecture Principles
-
-## Service Boundaries
-
-- Respect service ownership and responsibility boundaries.
-- Do not introduce direct dependencies on another service's internal implementation.
-- Use established APIs or messaging mechanisms for inter-service communication.
-- Do not access another service's database directly.
-- Avoid duplicating business logic across services.
-- Keep service-specific configuration and infrastructure isolated.
-
-## Data Ownership
-
-- Each service is responsible for its own data and persistence logic.
-- Database schema changes must be implemented through the existing migration mechanism.
-- Do not modify existing migrations unless the project explicitly requires it.
-- Consider data consistency and failure handling when implementing cross-service operations.
-
-## External Integrations
-
-- External API calls must have explicit timeout and error-handling strategies.
-- Do not hardcode API credentials, tokens or other secrets.
-- Follow existing retry and rate-limiting policies.
-- Handle external service failures without compromising application consistency.
-
-## LLM Integration
-
-- Treat LLM responses as untrusted external data.
-- Validate and handle LLM responses before using them in application workflows.
-- Handle API timeouts, rate limits, malformed responses and provider errors.
-- Do not assume that LLM output is deterministic.
-- Avoid logging sensitive user information or complete prompts unless explicitly required and safe.
-
-## Email Integration
-
-- Do not assume that a successful API request guarantees email delivery.
-- Handle provider errors and temporary failures.
-- Follow existing idempotency and retry mechanisms.
-- Avoid exposing email credentials or sensitive notification content in logs.
-
 # Agent Instructions
 
-## 1. Instruction Discovery
+## 1. Instruction System
 
-Before making changes:
+This repository uses a hierarchical, lazy-loaded instruction system.
 
-1. Check for additional instructions in the repository-root `.agents/` directory.
-2. Check for additional instructions in the relevant service directory, if they presented.
-3. Read all applicable instructions before modifying code.
-4. Apply global instructions together with service-specific instructions.
-5. Follow more specific instructions for the relevant component unless they conflict with mandatory repository-wide constraints.
+Instructions are organized into two scopes:
 
-Do not assume that files inside `.agents/` are automatically loaded by Codex.
+- **Repository scope** — instructions applicable across the entire repository.
+- **Service scope** — instructions specific to an individual service.
 
-Read relevant instruction files explicitly.
+Each scope may contain:
 
-## 2. Task Analysis
+- `AGENTS.md` — entry point defining instructions and context for that scope.
+- `.agents/index.md` — index of additional instructions available within that scope.
+- `.agents/` — domain-specific instructions organized into directories.
 
-Before implementing a change:
+Additional instructions are not loaded automatically. The agent must explicitly discover and read relevant files.
 
-1. Understand the requested behavior and acceptance criteria.
-2. Identify the affected services and shared components.
-3. Inspect the existing implementation and established patterns.
-4. Identify relevant APIs, events and service dependencies.
-5. Check whether database schemas or migrations are affected.
-6. Identify potential backward-compatibility and regression risks.
+## 2. Instruction Discovery and Loading
 
-For changes affecting multiple services, inspect all relevant service instructions and integration contracts before implementation.
+Before implementing any changes:
 
-## 3. Implementation
+1. Read the repository-root `.agents/index.md`.
+2. Identify the relevant services and components.
+3. For each affected service:
+    - Read its `AGENTS.md`, if present.
+    - Read its `.agents/index.md`, if present.
+4. Identify instructions relevant to the task using the applicable indexes.
+5. Explicitly read all relevant instruction files before implementation.
+6. Follow all applicable instructions from repository and service scopes.
+
+Do not load all instruction files by default.
+
+Load instructions on demand based on task scope and relevance.
+
+An index describes available instructions and their loading conditions. It does not mean that all referenced documents must be loaded.
+
+Do not assume that files inside `.agents/` are automatically loaded by the agent.
+
+## 3. Instruction Hierarchy
+
+Instructions follow a hierarchical scope model:
+
+1. Repository-level `AGENTS.md` defines global rules and constraints.
+2. Repository-level `.agents/` provides shared standards, architecture knowledge and workflows.
+3. Service-level `AGENTS.md` extends repository-level instructions with service-specific requirements.
+4. Service-level `.agents/` provides additional domain knowledge and service-specific workflows.
+
+Service-level instructions may refine or extend repository-level instructions but must not silently override mandatory repository-wide constraints.
+
+When instructions conflict:
+- Follow the more restrictive applicable requirement when it does not violate a higher-level constraint.
+- Do not silently resolve direct contradictions.
+- Ask for clarification when a conflict materially affects implementation or correctness.
+
+Avoid duplicating repository-wide instructions in service-level files.
+
+## 4. Workflow Execution
+
+The repository uses modular workflows stored in `.agents/workflows/`.
+
+Before starting implementation:
+
+1. Read `.agents/workflows/index.md`.
+2. Identify the workflow matching the user's requested outcome.
+3. Read the selected workflow instructions.
+4. Load all standards, architecture and service instructions
+   required by the workflow.
+5. Follow the workflow phases and completion criteria.
+
+### Workflow Isolation
+
+- Execute one primary workflow at a time.
+- Do not automatically transition between workflows.
+- Do not perform activities explicitly excluded by the selected workflow.
+- A subsequent workflow requires an explicit user request.
+- Do not assume that completion of one workflow authorizes
+  execution of another.
+
+### Workflow Artifacts
+
+- Follow workflow-specific artifact requirements.
+- Do not overwrite existing plans or other task artifacts
+  without checking their relevance.
+- Keep task artifacts consistent with agreed requirements.
+
+## 5. Implementation
 
 - Prefer small, focused and maintainable changes.
 - Follow the existing architecture and coding conventions.
@@ -111,15 +121,19 @@ For changes affecting multiple services, inspect all relevant service instructio
 
 Do not introduce a new architectural pattern when an established project pattern already solves the problem.
 
-## 4. Testing and Validation
+## 6. Testing and Validation
 
-Follow the testing instructions defined in `TESTS.md`.
+Testing behavior is determined by the selected workflow.
 
-Do not run tests unless explicitly requested by the user.
+Do not execute tests unless explicitly requested by the user
+or explicitly authorized by the active workflow.
 
-After implementation, review the changes and report which tests were not executed.
+Do not implicitly execute tests through build or verification
+commands.
 
-## 5. Cross-Service Changes
+Always report which tests were created, modified or executed.
+
+## 7. Cross-Service Changes
 
 When a task affects multiple services:
 
@@ -133,7 +147,7 @@ When a task affects multiple services:
 
 Avoid making assumptions about inter-service communication mechanisms. Inspect the existing implementation first.
 
-## 6. Security and Reliability
+## 8. Security and Reliability
 
 - Never commit secrets or credentials.
 - Do not weaken authentication or authorization without explicit requirements.
@@ -142,25 +156,25 @@ Avoid making assumptions about inter-service communication mechanisms. Inspect t
 - Avoid exposing personal or sensitive information in logs.
 - Follow existing security and observability conventions.
 
-## 7. Completion Criteria
+## 9. Completion Criteria
 
 A task is complete when:
 
 - The requested behavior is implemented.
 - Applicable instructions have been followed.
 - Relevant tests have been added or updated.
-- Required validation has been executed.
+- Required validation has been executed, subject to the testing restrictions.
 - API and integration compatibility has been considered.
 - Documentation has been updated where necessary.
 - Known limitations and unresolved risks are reported.
 
-## 8. Final Report
+## 10. Final Report
 
 At the end of the task, provide a concise report containing:
 
 - Summary of changes.
 - Modified services and components.
-- Tests and validation performed.
+- Tests and validation performed or not performed.
 - API, database or integration changes.
 - Known limitations or remaining risks.
 
