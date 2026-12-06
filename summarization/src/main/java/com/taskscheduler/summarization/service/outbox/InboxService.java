@@ -1,4 +1,4 @@
-package com.taskscheduler.summarization.service;
+package com.taskscheduler.summarization.service.outbox;
 
 import com.taskscheduler.summarization.entity.EventType;
 import com.taskscheduler.summarization.entity.InboxMessage;
@@ -12,9 +12,5 @@ public interface InboxService {
 
     Optional<InboxMessage> find(EventType eventType, String messageKey);
 
-    List<InboxMessage> claimBatch(int batchSize);
-
     InboxMessage complete(EventType eventType, String messageKey);
-
-    InboxMessage renew(EventType eventType, String messageKey);
 }

@@ -1,20 +1,17 @@
-package com.taskscheduler.summarization.service.impl;
+package com.taskscheduler.summarization.service.outbox.impl;
 
 import com.taskscheduler.summarization.entity.EventType;
 import com.taskscheduler.summarization.entity.InboxMessage;
 import com.taskscheduler.summarization.repository.InboxMessageRepository;
-import com.taskscheduler.summarization.service.InboxService;
+import com.taskscheduler.summarization.service.outbox.InboxService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
 public class InboxServiceImpl implements InboxService {
 
     private final InboxMessageRepository inboxMessageRepository;
@@ -42,26 +39,9 @@ public class InboxServiceImpl implements InboxService {
 
     @Override
     @Transactional
-    public List<InboxMessage> claimBatch(int batchSize) {
-        var messages = inboxMessageRepository.findBatchForProcess(100);
-        messages.forEach(InboxMessage::inWork);
-
-        return messages;
-    }
-
-    @Override
-    @Transactional
     public InboxMessage complete(EventType eventType, String messageKey) {
         InboxMessage message = findRequiredForUpdate(eventType, messageKey);
         message.complete();
-        return message;
-    }
-
-    @Override
-    @Transactional
-    public InboxMessage renew(EventType eventType, String messageKey) {
-        InboxMessage message = findRequiredForUpdate(eventType, messageKey);
-        message.renew();
         return message;
     }
 
