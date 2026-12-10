@@ -80,36 +80,7 @@ When instructions conflict:
 
 Avoid duplicating repository-wide instructions in service-level files.
 
-## 4. Workflow Execution
-
-The repository uses modular workflows stored in `.agents/workflows/`.
-
-Before starting implementation:
-
-1. Read `.agents/workflows/index.md`.
-2. Identify the workflow matching the user's requested outcome.
-3. Read the selected workflow instructions.
-4. Load all standards, architecture and service instructions
-   required by the workflow.
-5. Follow the workflow phases and completion criteria.
-
-### Workflow Isolation
-
-- Execute one primary workflow at a time.
-- Do not automatically transition between workflows.
-- Do not perform activities explicitly excluded by the selected workflow.
-- A subsequent workflow requires an explicit user request.
-- Do not assume that completion of one workflow authorizes
-  execution of another.
-
-### Workflow Artifacts
-
-- Follow workflow-specific artifact requirements.
-- Do not overwrite existing plans or other task artifacts
-  without checking their relevance.
-- Keep task artifacts consistent with agreed requirements.
-
-## 5. Implementation
+## 4. Implementation
 
 - Prefer small, focused and maintainable changes.
 - Follow the existing architecture and coding conventions.
@@ -121,7 +92,7 @@ Before starting implementation:
 
 Do not introduce a new architectural pattern when an established project pattern already solves the problem.
 
-## 6. Testing and Validation
+## 5. Testing and Validation
 
 Testing behavior is determined by the selected workflow.
 
@@ -133,7 +104,7 @@ commands.
 
 Always report which tests were created, modified or executed.
 
-## 7. Cross-Service Changes
+## 6. Cross-Service Changes
 
 When a task affects multiple services:
 
@@ -147,7 +118,7 @@ When a task affects multiple services:
 
 Avoid making assumptions about inter-service communication mechanisms. Inspect the existing implementation first.
 
-## 8. Security and Reliability
+## 7. Security and Reliability
 
 - Never commit secrets or credentials.
 - Do not weaken authentication or authorization without explicit requirements.
@@ -156,7 +127,7 @@ Avoid making assumptions about inter-service communication mechanisms. Inspect t
 - Avoid exposing personal or sensitive information in logs.
 - Follow existing security and observability conventions.
 
-## 9. Completion Criteria
+## 8. Completion Criteria
 
 A task is complete when:
 
@@ -168,7 +139,7 @@ A task is complete when:
 - Documentation has been updated where necessary.
 - Known limitations and unresolved risks are reported.
 
-## 10. Final Report
+## 9. Final Report
 
 At the end of the task, provide a concise report containing:
 
