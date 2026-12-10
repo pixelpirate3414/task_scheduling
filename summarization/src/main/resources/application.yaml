@@ -46,4 +46,3 @@ app:
     topics:
       rpc:
         summarization-request: request.v1
-        summarization-response: response.v1

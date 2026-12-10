@@ -1,0 +1,48 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-add-locks-and-llm-request
+      author: task-scheduler
+      changes:
+        - addColumn:
+            tableName: inbox_messages
+            columns:
+              - column:
+                  name: locked_until
+                  type: timestamp with time zone
+        - addColumn:
+            tableName: outbox_messages
+            columns:
+              - column:
+                  name: locked_until
+                  type: timestamp with time zone
+        - createSequence:
+            sequenceName: llm_requests_sequence
+            startValue: 1
+            incrementBy: 50
+        - createTable:
+            tableName: llm_request
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: request
+                  type: jsonb
+                  constraints:
+                    nullable: false
+              - column:
+                  name: response
+                  type: jsonb
+              - column:
+                  name: request_type
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false

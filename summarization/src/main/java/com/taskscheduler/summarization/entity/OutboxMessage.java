@@ -4,8 +4,10 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import com.taskscheduler.summarization.exception.InvalidOutboxMessageStateException;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 @Entity
@@ -13,7 +15,7 @@ import java.util.UUID;
 @Getter
 public class OutboxMessage {
 
-    public enum Status { PENDING, PUBLISHED, IN_PROGRESS }
+    public enum Status { PENDING, PUBLISHED, IN_WORK }
 
     @Id
     private UUID id;
@@ -27,8 +29,8 @@ public class OutboxMessage {
     @Column(name = "message_key", nullable = false, length = 255)
     private String messageKey;
 
-    @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false, columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
     private String payload;
 
     @Enumerated(EnumType.STRING)
@@ -41,6 +43,9 @@ public class OutboxMessage {
     @Column(name = "published_at")
     private Instant publishedAt;
 
+    @Column(name = "locked_until")
+    private Instant lockedUntil;
+
     protected OutboxMessage() {}
 
     public OutboxMessage(String destination, String correlationId, String messageKey, String payload) {
@@ -51,34 +56,34 @@ public class OutboxMessage {
         this.payload = payload;
         this.status = Status.PENDING;
         this.createdAt = Instant.now();
+        this.lockedUntil = null;
     }
 
     public void inWork() {
         if (this.status == Status.PUBLISHED) {
-            throw new IllegalStateException("Cannot in-work the outbox messages after processing complete.");
+            throw new InvalidOutboxMessageStateException("Cannot in-work the outbox messages after processing complete.");
         }
 
-        if (this.status == Status.IN_PROGRESS) {
-            throw new IllegalStateException("Cannot in-work the outbox messages already in progress.");
-        }
-
-        this.status = Status.IN_PROGRESS;
+        this.status = Status.IN_WORK;
+        this.lockedUntil = Instant.now().plus(1, ChronoUnit.MINUTES);
     }
 
     public void publish() {
         if (this.status == Status.PUBLISHED) {
-            throw new IllegalStateException("Cannot publish published outbox messages");
+            throw new InvalidOutboxMessageStateException("Cannot publish published outbox messages");
         }
 
         this.publishedAt = Instant.now();
         this.status = Status.PUBLISHED;
+        this.lockedUntil = null;
     }
 
-    public void renew() {
+    public void retry() {
         if (this.status == Status.PUBLISHED) {
-            throw new IllegalStateException("Cannot renew the outbox messages after processing complete.");
+            throw new InvalidOutboxMessageStateException("Cannot renew the outbox messages after processing complete.");
         }
 
         this.status = Status.PENDING;
+        this.lockedUntil = null;
     }
 }

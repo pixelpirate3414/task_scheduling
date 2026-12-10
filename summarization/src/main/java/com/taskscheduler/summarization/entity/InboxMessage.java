@@ -2,8 +2,12 @@ package com.taskscheduler.summarization.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import com.taskscheduler.summarization.exception.InvalidInboxMessageStateException;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 @Entity
@@ -11,7 +15,7 @@ import java.util.UUID;
 @Getter
 public class InboxMessage {
 
-    public enum Status { RECEIVED, PROCESSED, IN_PROGRESS }
+    public enum Status { RECEIVED, PROCESSED, IN_WORK }
 
     @Id
     private UUID id;
@@ -30,6 +34,7 @@ public class InboxMessage {
     private String messageKey;
 
     @Column(nullable = false, columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
     private String payload;
 
     @Enumerated(EnumType.STRING)
@@ -41,6 +46,9 @@ public class InboxMessage {
 
     @Column(name = "processed_at")
     private Instant processedAt;
+
+    @Column(name = "locked_until")
+    private Instant lockedUntil;
 
     protected InboxMessage() {}
 
@@ -54,38 +62,38 @@ public class InboxMessage {
         this.payload = payload;
         this.correlationId = correlationId;
         this.replyTopic = replyTopic;
+        this.lockedUntil = null;
     }
 
     public void complete() {
         if (this.status == Status.PROCESSED) {
-            throw new IllegalStateException("Cannot complete the inbox messages after processing complete.");
+            throw new InvalidInboxMessageStateException("Cannot complete the inbox messages after processing complete.");
         }
 
-        if (this.status != Status.IN_PROGRESS) {
-            throw new IllegalStateException("Only in-progress messages can be completed.");
+        if (this.status != Status.IN_WORK) {
+            throw new InvalidInboxMessageStateException("Only in-work messages can be completed.");
         }
 
         this.status = Status.PROCESSED;
         this.processedAt = Instant.now();
+        this.lockedUntil = null;
     }
 
     public void inWork() {
         if (this.status == Status.PROCESSED) {
-            throw new IllegalStateException("Cannot in-work the inbox messages after processing complete.");
+            throw new InvalidInboxMessageStateException("Cannot in-work the inbox messages after processing complete.");
         }
 
-        if (this.status == Status.IN_PROGRESS) {
-            throw new IllegalStateException("Cannot in-work the inbox messages already in progress.");
-        }
-
-        this.status = Status.IN_PROGRESS;
+        this.status = Status.IN_WORK;
+        this.lockedUntil = Instant.now().plus(2, ChronoUnit.MINUTES);
     }
 
-    public void renew() {
+    public void retry() {
         if (this.status == Status.PROCESSED) {
-            throw new IllegalStateException("Cannot renew the inbox messages after processing complete.");
+            throw new InvalidInboxMessageStateException("Cannot renew the inbox messages after processing complete.");
         }
 
         this.status = Status.RECEIVED;
+        this.lockedUntil = null;
     }
 }

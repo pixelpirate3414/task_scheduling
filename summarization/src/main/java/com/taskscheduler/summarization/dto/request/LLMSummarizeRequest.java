@@ -1,6 +1,6 @@
 package com.taskscheduler.summarization.dto.request;
 
-public record LLMRequest(
+public record LLMSummarizeRequest(
         String prompt
 ) {
 }

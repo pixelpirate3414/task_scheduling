@@ -35,7 +35,7 @@ import static org.apache.kafka.clients.consumer.ConsumerConfig.BOOTSTRAP_SERVERS
         properties = {"spring.ai.google.genai.api-key=test-key"}
 )
 @Import(TestcontainersConfiguration.class)
-class KafkaSummarizationClientTest {
+class KafkaSummarizationControllerTest {
 
     private static final String GROUP_ID = "summarization-service";
     private static final String CORRELATION_ID = "correlation-\u00E4-42";

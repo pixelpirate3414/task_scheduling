@@ -40,12 +40,17 @@ public interface OutboxMessageRepository extends JpaRepository<OutboxMessage, UU
     @Query(value = """
         SELECT *
         FROM outbox_messages
-        WHERE status = 'PENDING'
+        WHERE
+            status = 'PENDING'
+            OR (
+                status = 'IN_WORK'
+                AND locked_until <= NOW()
+            )
         ORDER BY created_at
         LIMIT :batchSize
         FOR UPDATE SKIP LOCKED
     """, nativeQuery = true)
-    List<OutboxMessage> findBatchForProcess(@Param("batchSize") int batchSize);
+    List<OutboxMessage> claimBatchForProcess(@Param("batchSize") int batchSize);
 
     @Query(value = """
         SELECT *

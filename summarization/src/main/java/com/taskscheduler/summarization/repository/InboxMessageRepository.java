@@ -47,15 +47,20 @@ public interface InboxMessageRepository extends JpaRepository<InboxMessage, UUID
             AND message_key = :messageKey
         FOR UPDATE
     """, nativeQuery = true)
-    Optional<InboxMessage> findForUpdate(@Param("eventType") EventType eventType, @Param("messageKey") String messageKey);
+    Optional<InboxMessage> findForUpdate(@Param("eventType") String eventType, @Param("messageKey") String messageKey);
 
     @Query(value = """
         SELECT *
         FROM inbox_messages
-        WHERE status = 'RECEIVED'
-        ORDER BY created_at
+        WHERE
+            status = 'RECEIVED'
+            OR (
+                status = 'IN_WORK'
+                AND locked_until <= NOW()
+            )
+        ORDER BY received_at
         LIMIT :batchSize
         FOR UPDATE SKIP LOCKED
     """, nativeQuery = true)
-    List<InboxMessage> findBatchForProcess(@Param("batchSize") int batchSize);
+    List<InboxMessage> claimBatchForProcess(@Param("batchSize") int batchSize);
 }
