@@ -53,7 +53,6 @@ public class InboxMessage {
         this.messageKey = messageKey;
         this.mailType = mailType;
         this.payload = payload;
-        this.receivedAt = Instant.now();
         this.lockedUntil = null;
     }
 
