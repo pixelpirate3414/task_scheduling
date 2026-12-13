@@ -1,3 +1,5 @@
 spring:
   application:
     name: mail
+  liquibase:
+    change-log: classpath:changelog/db.changelog-master.yaml
