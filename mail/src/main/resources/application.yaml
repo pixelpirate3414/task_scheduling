@@ -1,5 +1,16 @@
 spring:
   application:
     name: mail
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: vkesnaype4enka@gmail.com
+    password: nbpl hnkp zmxx fxrf
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
   liquibase:
     change-log: classpath:changelog/db.changelog-master.yaml
