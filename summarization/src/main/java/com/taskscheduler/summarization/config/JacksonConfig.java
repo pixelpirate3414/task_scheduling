@@ -1,4 +1,4 @@
-package com.taskscheduler.summarization.configuration;
+package com.taskscheduler.summarization.config;
 
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;

@@ -1,7 +1,7 @@
 package com.taskscheduler.summarization.integration;
 
 import com.taskscheduler.summarization.SummarizationApplication;
-import com.taskscheduler.summarization.configuration.RpcKafkaTopics;
+import com.taskscheduler.summarization.config.RpcKafkaTopics;
 import com.taskscheduler.summarization.entity.EventType;
 import com.taskscheduler.summarization.entity.InboxMessage;
 import com.taskscheduler.summarization.repository.InboxMessageRepository;

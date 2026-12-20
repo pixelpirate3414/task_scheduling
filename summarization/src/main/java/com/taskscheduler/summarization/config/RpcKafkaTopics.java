@@ -1,4 +1,4 @@
-package com.taskscheduler.summarization.configuration;
+package com.taskscheduler.summarization.config;
 
 import lombok.Getter;
 

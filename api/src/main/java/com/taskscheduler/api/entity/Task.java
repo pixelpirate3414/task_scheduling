@@ -44,10 +44,11 @@ public class Task {
 	@NotNull
 	private TaskStatus status;
 
-	@Column(nullable = false, updatable = false)
+	@Column(name = "created_at", nullable = false, updatable = false)
 	@NotNull
 	private Instant createdAt;
 
+	@Column(name = "done_at")
 	private Instant doneAt;
 
 	public Task(String title, String body, User owner) {

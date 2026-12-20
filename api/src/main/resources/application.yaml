@@ -6,7 +6,7 @@ spring:
       host: ${CONSUL_HOST:localhost}
       port: ${CONSUL_PORT:8500}
   datasource:
-    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/task_scheduler}
+    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/api_service_db}
     username: ${POSTGRES_USER:task_scheduler}
     password: ${POSTGRES_PASSWORD:task_scheduler}
     driver-class-name: org.postgresql.Driver
