@@ -19,7 +19,7 @@ databaseChangeLog:
                   constraints:
                     nullable: false
               - column:
-                  name: mail_type
+                  name: email_type
                   type: varchar(255)
                   constraints:
                     nullable: false
@@ -31,6 +31,7 @@ databaseChangeLog:
               - column:
                   name: status
                   type: varchar(20)
+                  defaultValue: RECEIVED
                   constraints:
                     nullable: false
               - column:
@@ -47,5 +48,5 @@ databaseChangeLog:
                   type: timestamp with time zone
         - addUniqueConstraint:
             tableName: inbox_messages
-            columnNames: message_key, mail_type
-            constraintName: uq_inbox_message_key_mail_type
+            columnNames: message_key, email_type
+            constraintName: uq_inbox_message_key_email_type

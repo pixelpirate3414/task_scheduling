@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Отчёт о задачах</title>
+</head>
+<body style="font-family:Arial,Helvetica,sans-serif;color:#1f2937;line-height:1.6">
+<main style="max-width:680px;margin:0 auto;padding:24px">
+    <h1>Отчёт о выполненных задачах</h1>
+    <p>
+        Период: <span th:text="${mailData.periodStart}">01.01.2026</span>
+        — <span th:text="${mailData.periodEnd}">31.01.2026</span>
+    </p>
+    <p>Здравствуйте, <span th:text="${mailData.username}">Пользователь</span>!</p>
+
+    <section>
+        <h2>Краткое резюме</h2>
+        <p th:text="${mailData.report.resume}">Краткое резюме отчёта.</p>
+        <p>Всего задач: <strong th:text="${mailData.totalTasks}">0</strong></p>
+        <p>Завершено: <strong th:text="${mailData.finishedTasks}">0</strong></p>
+        <p>Не завершено: <strong th:text="${mailData.unfinishedTasks}">0</strong></p>
+        <p>Выполнение: <strong th:text="|${mailData.completionPercentage}%|">0%</strong></p>
+        <h3>Главное достижение</h3>
+        <p th:text="${mailData.report.mainAchievement}">Достижение за период.</p>
+    </section>
+
+    <section>
+        <h2>Завершённые задачи</h2>
+        <p th:if="${#lists.isEmpty(mailData.report.finished)}">Нет завершённых задач за период.</p>
+        <article th:each="task : ${mailData.report.finished}">
+            <h3 th:text="${task.title}">Название задачи</h3>
+            <p th:text="${task.body}">Описание задачи</p>
+        </article>
+    </section>
+
+    <section>
+        <h2>Просроченные задачи</h2>
+        <p th:if="${#lists.isEmpty(mailData.report.overdue)}">Просроченных задач нет.</p>
+        <article th:each="task : ${mailData.report.overdue}">
+            <h3 th:text="${task.title}">Название задачи</h3>
+            <p th:text="${task.body}">Описание задачи</p>
+        </article>
+    </section>
+
+    <section>
+        <h2>Задачи в работе</h2>
+        <p th:if="${#lists.isEmpty(mailData.report.unfinished)}">Нет задач в работе.</p>
+        <article th:each="task : ${mailData.report.unfinished}">
+            <h3 th:text="${task.title}">Название задачи</h3>
+            <p th:text="${task.body}">Описание задачи</p>
+        </article>
+    </section>
+
+    <section>
+        <h2>Рекомендации</h2>
+        <p th:if="${#lists.isEmpty(mailData.report.recommendations)}">Рекомендаций нет.</p>
+        <ul>
+            <li th:each="recommendation : ${mailData.report.recommendations}"
+                th:text="${recommendation}">Рекомендация</li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

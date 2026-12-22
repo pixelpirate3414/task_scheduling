@@ -5,7 +5,7 @@ import lombok.Getter;
 @Getter
 public enum EventKafkaTopics {
 
-    MAIL_SUMMARIZATION_REPORT_REQUEST("email.send_report.v1");
+    EMAIL_SUMMARIZATION_REPORT_REQUEST("email.send_report.v1");
 
     final String topic;
 

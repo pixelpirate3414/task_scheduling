@@ -1,7 +1,11 @@
 package com.taskscheduler.mail.service.outbox.impl;
 
+import com.taskscheduler.mail.dto.inbox.InboxDto;
+import com.taskscheduler.mail.dto.inbox.InboxIdentity;
 import com.taskscheduler.mail.entity.InboxMessage;
+import com.taskscheduler.mail.entity.EmailType;
 import com.taskscheduler.mail.exception.InboxMessageNotFoundException;
+import com.taskscheduler.mail.mapper.InboxMessageMapper;
 import com.taskscheduler.mail.repository.InboxMessageRepository;
 import com.taskscheduler.mail.service.outbox.InboxService;
 import lombok.RequiredArgsConstructor;
@@ -16,54 +20,57 @@ import java.util.Optional;
 public class InboxServiceImpl implements InboxService {
 
     private final InboxMessageRepository inboxMessageRepository;
+    private final InboxMessageMapper mapper;
 
     @Override
     @Transactional
-    public InboxMessage receive(InboxMessage.MailType mailType, String messageKey, String payload) {
-        inboxMessageRepository.saveIfAbsent(mailType.name(), messageKey, payload);
+    public InboxDto receive(InboxIdentity identity, String payload) {
+        EmailType emailType = identity.emailType();
+        String messageKey = identity.messageKey();
 
-        var message = inboxMessageRepository.findByEmailTypeAndMessageKey(mailType, messageKey);
+        inboxMessageRepository.saveIfAbsent(messageKey, emailType.name(), payload);
 
-        return message.orElseThrow(
-                () -> new InboxMessageNotFoundException(
-                        "Inbox message not found: mailType=" + mailType
-                                + ", messageKey=" + messageKey
-                )
-        );
+        var message = inboxMessageRepository.findByEmailTypeAndMessageKey(emailType, messageKey)
+                .orElseThrow(() -> new InboxMessageNotFoundException(
+                        "Inbox message not found: email_type=" + emailType + ", messageKey=" + messageKey));
+
+        return mapper.toDto(message);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<InboxMessage> find(InboxMessage.MailType mailType, String messageKey) {
-        return inboxMessageRepository.findByEmailTypeAndMessageKey(mailType, messageKey);
+    public Optional<InboxDto> find(InboxIdentity identity) {
+        return inboxMessageRepository.findByEmailTypeAndMessageKey(identity.emailType(), identity.messageKey())
+                .map(mapper::toDto);
     }
 
     @Override
     @Transactional
-    public InboxMessage complete(InboxMessage.MailType mailType, String messageKey) {
-        InboxMessage message = findRequiredForUpdate(mailType, messageKey);
+    public void complete(InboxIdentity identity) {
+        InboxMessage message = findRequiredForUpdate(identity.emailType(), identity.messageKey());
         message.complete();
-        return message;
     }
 
     @Override
     @Transactional
-    public List<InboxMessage> claimBatchForProcess(int batchSize) {
+    public List<InboxDto> claimBatchForProcess(int batchSize) {
         var messages = inboxMessageRepository.claimBatchForProcess(batchSize);
         messages.forEach(InboxMessage::inWork);
-        return messages;
+        return messages.stream()
+                .map(mapper::toDto)
+                .toList();
     }
 
     @Override
     @Transactional
-    public InboxMessage retry(InboxMessage.MailType mailType, String messageKey) {
-        InboxMessage message = findRequiredForUpdate(mailType, messageKey);
+    public void retry(InboxIdentity identity) {
+        InboxMessage message = findRequiredForUpdate(identity.emailType(), identity.messageKey());
         message.retry();
-        return message;
     }
 
-    private InboxMessage findRequiredForUpdate(InboxMessage.MailType mailType, String messageKey) {
-        return inboxMessageRepository.findForUpdate(mailType.name(), messageKey)
-                .orElseThrow(() -> new InboxMessageNotFoundException("Inbox message not found: mailType=" + mailType + ", messageKey=" + messageKey));
+    private InboxMessage findRequiredForUpdate(EmailType emailType, String messageKey) {
+        return inboxMessageRepository.findForUpdate(emailType.name(), messageKey)
+                .orElseThrow(() -> new InboxMessageNotFoundException(
+                        "Inbox message not found: email_type=" + emailType + ", messageKey=" + messageKey));
     }
 }

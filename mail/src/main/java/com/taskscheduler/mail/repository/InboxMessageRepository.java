@@ -1,5 +1,6 @@
 package com.taskscheduler.mail.repository;
 
+import com.taskscheduler.mail.entity.EmailType;
 import com.taskscheduler.mail.entity.InboxMessage;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -16,31 +17,31 @@ public interface InboxMessageRepository extends JpaRepository<InboxMessage, UUID
     @Query(value = """
         INSERT INTO inbox_messages (
             message_key,
-            mail_type,
+            email_type,
             payload
         )
         VALUES (
-            :mailType,
             :messageKey,
+            :emailType,
             CAST(:payload AS jsonb)
         )
-        ON CONFLICT (mail_type, message_key) DO NOTHING
+        ON CONFLICT (email_type, message_key) DO NOTHING
     """, nativeQuery = true)
     int saveIfAbsent(
-            @Param("mailType") String mailType,
             @Param("messageKey") String messageKey,
+            @Param("emailType") String emailType,
             @Param("payload") String payload);
 
-    Optional<InboxMessage> findByEmailTypeAndMessageKey(InboxMessage.MailType mailType, String messageKey);
+    Optional<InboxMessage> findByEmailTypeAndMessageKey(EmailType emailType, String messageKey);
 
     @Query(value = """
         SELECT *
         FROM inbox_messages
-        WHERE mail_type = :mailType
+        WHERE email_type = :emailType
             AND message_key = :messageKey
         FOR UPDATE
     """, nativeQuery = true)
-    Optional<InboxMessage> findForUpdate(@Param("mailType") String mailType, @Param("messageKey") String messageKey);
+    Optional<InboxMessage> findForUpdate(@Param("emailType") String emailType, @Param("messageKey") String messageKey);
 
     @Query(value = """
         SELECT *

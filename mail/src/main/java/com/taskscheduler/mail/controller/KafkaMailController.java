@@ -1,13 +1,12 @@
 package com.taskscheduler.mail.controller;
 
-import com.taskscheduler.mail.dto.request.SummarizeReportMailRequest;
-import com.taskscheduler.mail.entity.InboxMessage;
+import com.taskscheduler.mail.dto.inbox.InboxIdentity;
+import com.taskscheduler.mail.dto.messaging.event.SummarizeReportEmailEvent;
+import com.taskscheduler.mail.entity.EmailType;
 import com.taskscheduler.mail.service.outbox.InboxService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.support.Acknowledgment;
-import org.springframework.kafka.support.KafkaHeaders;
-import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
@@ -20,14 +19,14 @@ public class KafkaMailController {
     private final JsonMapper jsonMapper;
 
     @KafkaListener(
-            topics = "#{T(com.taskscheduler.mail.config.EventKafkaTopics).MAIL_SUMMARIZATION_REPORT_REQUEST.topic}",
-            groupId = "mail-service")
-    public void request(@Payload SummarizeReportMailRequest request, Acknowledgment acknowledgment) {
+            topics = "#{T(com.taskscheduler.mail.config.EventKafkaTopics).EMAIL_SUMMARIZATION_REPORT_REQUEST.topic}",
+            groupId = "mail-service"
+    )
+    public void request(@Payload SummarizeReportEmailEvent request, Acknowledgment acknowledgment) {
 
         inboxService.receive(
-                InboxMessage.MailType.SUMMARIZATION_REPORT,
-                request.messageKey(),
-                jsonMapper.writeValueAsString(request)
+                new InboxIdentity(request.messageKey(), EmailType.SUMMARIZATION_REPORT),
+                jsonMapper.writeValueAsString(request.payload())
         );
 
         acknowledgment.acknowledge();

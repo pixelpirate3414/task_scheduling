@@ -1,6 +1,7 @@
 package com.taskscheduler.mail.service.outbox;
 
-import com.taskscheduler.mail.entity.InboxMessage;
+import com.taskscheduler.mail.dto.inbox.InboxDto;
+import com.taskscheduler.mail.dto.inbox.InboxIdentity;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -8,17 +9,17 @@ import java.util.Optional;
 
 public interface InboxService {
     @Transactional
-    InboxMessage receive(InboxMessage.MailType mailType, String messageKey, String payload);
+    InboxDto receive(InboxIdentity identity, String payload);
 
     @Transactional(readOnly = true)
-    Optional<InboxMessage> find(InboxMessage.MailType mailType, String messageKey);
+    Optional<InboxDto> find(InboxIdentity identity);
 
     @Transactional
-    InboxMessage complete(InboxMessage.MailType mailType, String messageKey);
+    void complete(InboxIdentity identity);
 
     @Transactional
-    List<InboxMessage> claimBatchForProcess(int batchSize);
+    List<InboxDto> claimBatchForProcess(int batchSize);
 
     @Transactional
-    InboxMessage retry(InboxMessage.MailType mailType, String messageKey);
+    void retry(InboxIdentity identity);
 }

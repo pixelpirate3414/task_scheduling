@@ -13,4 +13,4 @@ spring:
           starttls:
             enable: true
   liquibase:
-    change-log: classpath:changelog/db.changelog-master.yaml
+    change-log: classpath:db/changelog/db.changelog-master.yaml

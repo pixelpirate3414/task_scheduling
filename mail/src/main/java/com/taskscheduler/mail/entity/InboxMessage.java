@@ -17,8 +17,6 @@ public class InboxMessage {
 
     public enum Status { RECEIVED, PROCESSED, IN_WORK }
 
-    public enum MailType { SUMMARIZATION_REPORT }
-
     @Id
     private UUID id;
 
@@ -26,8 +24,8 @@ public class InboxMessage {
     private String messageKey;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "mail_type", nullable = false, length = 255)
-    private MailType mailType;
+    @Column(name = "email_type", nullable = false, length = 255)
+    private EmailType emailType;
 
     @Column(nullable = false, columnDefinition = "jsonb")
     @JdbcTypeCode(SqlTypes.JSON)
@@ -48,10 +46,10 @@ public class InboxMessage {
 
     protected InboxMessage() {}
 
-    public InboxMessage(String messageKey, MailType mailType, String payload) {
+    public InboxMessage(String messageKey, EmailType emailType, String payload) {
         this.id = UUID.randomUUID();
         this.messageKey = messageKey;
-        this.mailType = mailType;
+        this.emailType = emailType;
         this.payload = payload;
         this.lockedUntil = null;
     }
