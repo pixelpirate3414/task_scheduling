@@ -3,9 +3,10 @@ import java.util.Properties
 val postgresCredentialsFile = layout.buildDirectory.file("credentials/credentials.properties")
 
 val postgresVersion = 18
+val dbName = "api_service_db"
 
 tasks.register<Exec>("runPostgres") {
-    group = "database"
+    group = "deploy"
     dependsOn("generateServiceCredentials")
     description = "Run local PostgreSQL"
 
@@ -20,9 +21,9 @@ tasks.register<Exec>("runPostgres") {
         }
 
         commandLine(
-            "docker", "run", "--detach", "--name", "task-scheduler-postgres",
+            "docker", "run", "--detach", "--name", dbName,
             "--publish", "5432:5432",
-            "--env", "POSTGRES_DB=task_scheduler",
+            "--env", "POSTGRES_DB=$dbName",
             "--env", "POSTGRES_USER=${values.getProperty("username")}",
             "--env", "POSTGRES_PASSWORD=${values.getProperty("password")}",
             "postgres:$pgVersion"
